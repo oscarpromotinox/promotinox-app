@@ -17,6 +17,11 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: 'black-translucent',
     title: 'Evidencia',
+    startupImage: '/icon-512.webp',
+  },
+  icons: {
+    apple: '/icon-512.webp',
+    icon: '/icon-192.webp',
   },
   applicationName: 'Promotinox Evidencia',
 }

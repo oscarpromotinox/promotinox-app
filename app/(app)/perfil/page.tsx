@@ -1,5 +1,6 @@
 import { MOCK_MODE, mockUser } from '@/lib/mock'
 import LogoutButton from '@/components/ui/LogoutButton'
+import CambiarPasswordForm from '@/components/ui/CambiarPasswordForm'
 
 export default async function PerfilPage() {
   let nombre = mockUser.nombre
@@ -49,6 +50,9 @@ export default async function PerfilPage() {
             </span>
           </div>
         </div>
+
+        {/* Cambiar contraseña */}
+        {!MOCK_MODE && <CambiarPasswordForm />}
 
         {/* Logout */}
         <LogoutButton />

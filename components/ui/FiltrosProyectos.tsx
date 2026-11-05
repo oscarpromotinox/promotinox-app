@@ -9,6 +9,7 @@ interface Props {
   anio: string
   mes: string
   anios: number[]
+  base?: string
 }
 
 const selectCls =
@@ -18,14 +19,14 @@ const selectCls =
 const flecha =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='white'%3E%3Cpath d='M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z'/%3E%3C/svg%3E\")"
 
-export default function FiltrosProyectos({ esAdmin, sucursal, anio, mes, anios }: Props) {
+export default function FiltrosProyectos({ esAdmin, sucursal, anio, mes, anios, base = '/proyectos' }: Props) {
   const router = useRouter()
 
   function cambiar(campo: 'sucursal' | 'anio' | 'mes', valor: string) {
     const p = new URLSearchParams({ anio, mes })
     if (esAdmin) p.set('sucursal', sucursal)
     p.set(campo, valor)
-    router.push(`/proyectos?${p.toString()}`)
+    router.push(`${base}?${p.toString()}`)
   }
 
   return (

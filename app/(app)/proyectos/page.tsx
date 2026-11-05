@@ -121,9 +121,19 @@ export default async function ProyectosPage({
               {esAdmin ? 'Todos los proyectos' : 'Mis proyectos'}
             </h1>
           </div>
-          <Link href="/perfil" className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 active:opacity-70 transition-opacity">
-            <Image src="/icon-192.webp" alt="Promotinox" width={40} height={40} className="w-full h-full object-cover" />
-          </Link>
+          <div className="flex items-center gap-2">
+            {esAdmin && (
+              <Link href="/reportes" className="h-10 px-3 rounded-full bg-white/10 text-white text-[13px] font-semibold flex items-center gap-1.5 active:opacity-70">
+                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                </svg>
+                Reportes
+              </Link>
+            )}
+            <Link href="/perfil" className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 active:opacity-70 transition-opacity">
+              <Image src="/icon-192.webp" alt="Promotinox" width={40} height={40} className="w-full h-full object-cover" />
+            </Link>
+          </div>
         </div>
 
         <FiltrosProyectos

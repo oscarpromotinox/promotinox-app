@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { MOCK_MODE, mockUser } from '@/lib/mock'
 import BottomNav from '@/components/nav/BottomNav'
+import MainContainer from '@/components/nav/MainContainer'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   let role = mockUser.role
@@ -28,15 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         className="fixed top-0 inset-x-0 bg-navy pointer-events-none z-30"
         style={{ height: 'env(safe-area-inset-top, 0px)' }}
       />
-      <main
-        className="max-w-lg mx-auto"
-        style={{
-          paddingTop: 'env(safe-area-inset-top, 0px)',
-          paddingBottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))',
-        }}
-      >
-        {children}
-      </main>
+      <MainContainer>{children}</MainContainer>
       <BottomNav role={role} />
     </div>
   )

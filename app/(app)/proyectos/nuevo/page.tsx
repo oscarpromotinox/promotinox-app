@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { MOCK_MODE } from '@/lib/mock'
 import { createClient } from '@/lib/supabase/client'
 import type { Estatus } from '@/lib/types'
+import InstaladoresInput from '@/components/ui/InstaladoresInput'
 
 // Entregado solo se marca desde la pantalla de entrega (pide firma y datos)
 const STATUSES: Estatus[] = ['En fabricación', 'En instalación']
@@ -30,10 +31,11 @@ export default function NuevoProyectoPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
+  const [instaladores, setInstaladores] = useState<string[]>([])
+  const [instaladorTexto, setInstaladorTexto] = useState('')
   const [form, setForm] = useState({
     numero_cotizacion: '',
     nombre_cliente: '',
-    instaladores: '',
     fecha_apertura: hoy,
     observaciones: '',
     estatus: 'En fabricación' as Estatus,
@@ -65,7 +67,7 @@ export default function NuevoProyectoPage() {
         const { error: insertError } = await supabase.from('proyectos').insert({
           numero_cotizacion: form.numero_cotizacion.trim(),
           nombre_cliente: form.nombre_cliente.trim(),
-          instaladores: form.instaladores.trim() || null,
+          instaladores: [...instaladores, instaladorTexto.trim()].filter(Boolean).join(', ') || null,
           fecha_apertura: form.fecha_apertura,
           observaciones: form.observaciones.trim() || null,
           estatus: form.estatus,
@@ -125,13 +127,11 @@ export default function NuevoProyectoPage() {
         {/* Instaladores */}
         <div className="form-group">
           <label className="form-label">Instaladores</label>
-          <input
-            type="text"
-            className="input-field"
-            placeholder="Nombre(s) del equipo de instalación"
-            value={form.instaladores}
-            onChange={e => set('instaladores', e.target.value)}
-            autoComplete="off"
+          <InstaladoresInput
+            value={instaladores}
+            onChange={setInstaladores}
+            texto={instaladorTexto}
+            onTexto={setInstaladorTexto}
           />
         </div>
 

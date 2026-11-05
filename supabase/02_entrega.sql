@@ -54,6 +54,10 @@ drop policy if exists "Proyectos: insert" on proyectos;
 drop policy if exists "Proyectos: update admin" on proyectos;
 drop policy if exists "Proyectos: update vendedor" on proyectos;
 drop policy if exists "Proyectos: delete admin" on proyectos;
+drop policy if exists "Proyectos: ver" on proyectos;
+drop policy if exists "Proyectos: crear" on proyectos;
+drop policy if exists "Proyectos: editar" on proyectos;
+drop policy if exists "Proyectos: borrar admin" on proyectos;
 
 create policy "Proyectos: ver" on proyectos for select
   using (es_admin() or vendedor_id = auth.uid());

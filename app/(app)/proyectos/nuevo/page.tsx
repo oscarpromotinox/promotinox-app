@@ -66,8 +66,8 @@ export default function NuevoProyectoPage() {
       if (insertError) throw insertError
       router.push('/proyectos')
       router.refresh()
-    } catch {
-      setError('Error al guardar. Intenta de nuevo.')
+    } catch (err: any) {
+      setError(err?.message ?? JSON.stringify(err) ?? 'Error desconocido')
       setSaving(false)
     }
   }

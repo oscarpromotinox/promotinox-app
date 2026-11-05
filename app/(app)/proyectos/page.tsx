@@ -78,12 +78,35 @@ export default async function ProyectosPage() {
   if (MOCK_MODE) {
     proyectos = mockProyectos
   } else {
-    // TODO: fetch from Supabase
-    // const { createClient } = await import('@/lib/supabase/server')
-    // const supabase = createClient()
-    // const { data: { user } } = await supabase.auth.getUser()
-    // ...
-    proyectos = mockProyectos
+    const { createClient } = await import('@/lib/supabase/server')
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) {
+      const { data: profile } = await supabase.from('profiles').select('role, nombre').eq('id', user.id).single()
+      userRole = profile?.role ?? 'vendedor'
+      userName = profile?.nombre ?? ''
+
+      const { data } = await supabase
+        .from('proyectos')
+        .select('id, numero_cotizacion, nombre_cliente, autorizo_entrega, vendedor_id, instaladores, fecha_entrega, observaciones, estatus, created_at, profiles!vendedor_id(nombre), fotos(id), firmas(id)')
+        .order('created_at', { ascending: false })
+
+      proyectos = (data ?? []).map((p: any) => ({
+        id: p.id,
+        numero_cotizacion: p.numero_cotizacion,
+        nombre_cliente: p.nombre_cliente,
+        autorizo_entrega: p.autorizo_entrega,
+        vendedor_id: p.vendedor_id,
+        vendedor_nombre: p.profiles?.nombre ?? '',
+        instaladores: p.instaladores,
+        fecha_entrega: p.fecha_entrega,
+        observaciones: p.observaciones,
+        estatus: p.estatus,
+        created_at: p.created_at,
+        fotos_count: p.fotos?.length ?? 0,
+        firma_capturada: (p.firmas?.length ?? 0) > 0,
+      }))
+    }
   }
 
   const total = proyectos.length

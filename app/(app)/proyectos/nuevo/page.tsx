@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
 import type { Estatus } from '@/lib/types'
 
 const STATUSES: Estatus[] = ['En fabricación', 'En instalación', 'Entregado']
@@ -47,8 +48,22 @@ export default function NuevoProyectoPage() {
 
     setSaving(true)
     try {
-      // MOCK: simula guardado exitoso
-      await new Promise(r => setTimeout(r, 700))
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) { setError('No estás autenticado.'); setSaving(false); return }
+
+      const { error: insertError } = await supabase.from('proyectos').insert({
+        numero_cotizacion: form.numero_cotizacion.trim(),
+        nombre_cliente: form.nombre_cliente.trim(),
+        autorizo_entrega: form.autorizo_entrega.trim(),
+        instaladores: form.instaladores.trim() || null,
+        fecha_entrega: form.fecha_entrega || null,
+        observaciones: form.observaciones.trim() || null,
+        estatus: form.estatus,
+        vendedor_id: user.id,
+      })
+
+      if (insertError) throw insertError
       router.push('/proyectos')
       router.refresh()
     } catch {

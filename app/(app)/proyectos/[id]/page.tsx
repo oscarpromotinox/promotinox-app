@@ -39,9 +39,22 @@ export default async function ProyectoDetailPage({ params }: { params: { id: str
     if (user) {
       const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
       role = profile?.role ?? 'vendedor'
+
+      const { data } = await supabase
+        .from('proyectos')
+        .select('*, profiles!vendedor_id(nombre), fotos(id), firmas(id)')
+        .eq('id', params.id)
+        .single()
+
+      if (data) {
+        proyecto = {
+          ...data,
+          vendedor_nombre: (data as any).profiles?.nombre ?? '',
+          fotos_count: (data as any).fotos?.length ?? 0,
+          firma_capturada: ((data as any).firmas?.length ?? 0) > 0,
+        }
+      }
     }
-    // TODO: fetch proyecto from Supabase
-    proyecto = mockProyectos.find(p => p.id === params.id) ?? null
   }
 
   if (!proyecto) notFound()

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { MOCK_MODE, mockProyectos, mockUser } from '@/lib/mock'
 import type { Proyecto } from '@/lib/types'
 import StatusBadge from '@/components/ui/StatusBadge'
@@ -99,12 +100,10 @@ export default async function ProyectosPage() {
               {userRole === 'administrador' ? 'Todos los proyectos' : 'Mis proyectos'}
             </h1>
           </div>
-          {/* Gear logo small */}
-          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-            <svg viewBox="0 0 24 24" fill="#00AEEF" className="w-5 h-5">
-              <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94L14.4 2.81A.49.49 0 0013.92 2.4H9.84a.49.49 0 00-.47.41L9.01 5.35A9 9 0 007.39 6.29L5 5.33c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.22-.07.47.12.61l2.03 1.58C4.84 11.36 4.8 11.69 4.8 12s.02.64.07.94L2.84 14.52c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
-            </svg>
-          </div>
+          {/* Logo → perfil */}
+          <Link href="/perfil" className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 active:opacity-70 transition-opacity">
+            <Image src="/icon-192.webp" alt="Promotinox" width={40} height={40} className="w-full h-full object-cover" />
+          </Link>
         </div>
 
         {/* Summary chips */}

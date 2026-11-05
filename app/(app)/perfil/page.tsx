@@ -8,10 +8,15 @@ export default async function PerfilPage() {
   let role = mockUser.role
 
   if (!MOCK_MODE) {
-    // TODO: fetch from Supabase
-    // const { createClient } = await import('@/lib/supabase/server')
-    // const supabase = createClient()
-    // ...
+    const { createClient } = await import('@/lib/supabase/server')
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) {
+      const { data: profile } = await supabase.from('profiles').select('nombre, email, role').eq('id', user.id).single()
+      email = profile?.email ?? user.email ?? ''
+      nombre = profile?.nombre ?? email
+      role = profile?.role ?? 'vendedor'
+    }
   }
 
   return (

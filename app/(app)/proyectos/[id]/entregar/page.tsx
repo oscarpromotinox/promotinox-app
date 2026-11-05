@@ -30,6 +30,7 @@ export default function EntregarPage({ params }: { params: { id: string } }) {
   const [email, setEmail] = useState('')
   const [fecha, setFecha] = useState(hoy)
   const [saving, setSaving] = useState(false)
+  const [confirmando, setConfirmando] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -117,7 +118,7 @@ export default function EntregarPage({ params }: { params: { id: string } }) {
     setHasSigned(false)
   }
 
-  async function handleSave() {
+  function handleConfirmar() {
     if (!nombre.trim()) return setError('Escribe el nombre de quien recibe.')
     if (!EMAIL_RE.test(email.trim())) return setError('Escribe un correo válido de quien recibe.')
     if (!fecha) return setError('Selecciona la fecha de entrega.')
@@ -125,7 +126,12 @@ export default function EntregarPage({ params }: { params: { id: string } }) {
     if (proyecto?.fecha_apertura && fecha < proyecto.fecha_apertura)
       return setError('La fecha de entrega no puede ser anterior a la apertura.')
     if (!hasSigned) return setError('Pide al cliente que firme en el recuadro.')
+    setError('')
+    setConfirmando(true)
+  }
 
+  async function handleSave() {
+    setConfirmando(false)
     setSaving(true)
     setError('')
     try {
@@ -274,21 +280,38 @@ export default function EntregarPage({ params }: { params: { id: string } }) {
           </div>
         </div>
 
-        <p className="text-[12px] text-fg3">
-          Al guardar, el proyecto queda como Entregado y ya no se puede modificar la firma ni los datos de entrega.
-        </p>
-
         {error && (
           <p className="text-red-500 text-sm bg-red-50 rounded-lg py-2.5 px-3.5 border border-red-200">{error}</p>
         )}
 
-        <button type="button" onClick={handleSave} className="btn-primary" disabled={saving}>
+        <button type="button" onClick={handleConfirmar} className="btn-primary" disabled={saving}>
           {saving ? 'Guardando entrega…' : 'Confirmar entrega'}
         </button>
         <button type="button" className="btn-ghost" onClick={() => router.back()} disabled={saving}>
           Cancelar
         </button>
       </div>
+
+      {confirmando && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center px-6">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setConfirmando(false)} />
+          <div role="dialog" aria-modal="true" className="relative w-full max-w-sm bg-white rounded-2xl p-5 shadow-2xl">
+            <p className="text-[16px] font-extrabold text-fg">¿Guardar la entrega?</p>
+            <p className="text-[14px] text-fg2 mt-2">
+              Al guardar, el proyecto queda como Entregado y ya no se puede modificar la firma ni los datos.
+              ¿Estás seguro que deseas guardar?
+            </p>
+            <div className="grid grid-cols-2 gap-3 mt-5">
+              <button type="button" className="btn-secondary" onClick={() => setConfirmando(false)}>
+                No
+              </button>
+              <button type="button" className="btn-primary" onClick={handleSave}>
+                Sí
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }

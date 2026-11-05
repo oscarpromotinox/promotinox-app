@@ -6,7 +6,7 @@ export const MOCK_MODE =
 
 export const mockUser: UserProfile = {
   id: 'mock-1',
-  email: 'oscar@promotinox.com',
+  email: 'oscar@promotinox.com.mx',
   nombre: 'Oscar González',
   role: 'administrador',
 }

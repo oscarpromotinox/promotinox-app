@@ -263,7 +263,10 @@ export default function EntregarPage({ params }: { params: { id: string } }) {
           <div>
             <p className="text-[17px] font-extrabold text-fg">Falta evidencia fotográfica</p>
             <p className="text-[13px] text-fg2 mt-1">
-              Para marcar el proyecto como Entregado, primero sube al menos una foto del proyecto.
+              Para marcar el proyecto como Entregado, primero sube fotos del proyecto.
+            </p>
+            <p className="text-[13px] text-fg2 mt-2">
+              Mínimo 1, pero entre más, mejor: diferentes ángulos, de cerca y de lejos, y el área terminada.
             </p>
           </div>
           <button type="button" onClick={() => router.replace(`/proyectos/${params.id}/fotos`)} className="btn-primary w-full mt-2">

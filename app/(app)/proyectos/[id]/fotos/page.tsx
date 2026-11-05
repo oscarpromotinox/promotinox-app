@@ -131,10 +131,16 @@ export default function FotosPage({ params }: { params: { id: string } }) {
           <span className="text-sm font-medium">Proyecto</span>
         </button>
         <h1 className="text-white text-[19px] font-extrabold tracking-tight">Subir fotos</h1>
-        <p className="text-white/50 text-[12px] mt-0.5">Máx. 10 fotos por carga · Antes, Durante o Entrega</p>
+        <p className="text-white/50 text-[12px] mt-0.5">Hasta 10 fotos por carga · Antes, Durante o Entrega</p>
       </div>
 
       <div className="px-4 pt-4 pb-6 flex flex-col gap-4">
+        <div className="bg-primary-pale border border-primary/20 rounded-xl p-3">
+          <p className="text-[13px] text-fg font-medium">
+            Mínimo 1 foto, pero entre más, mejor: diferentes ángulos, de cerca y de lejos, y el área terminada.
+          </p>
+        </div>
+
         {/* Add photo button */}
         <button
           type="button"

@@ -14,6 +14,25 @@ const TIPO_COLOR: Record<FotoTipo, string> = {
   Entrega: '#059669',
 }
 
+const MAX_LADO = 1600
+
+// Reduce la foto a máx. 1600 px por lado en JPEG (~300–500 KB en vez de 3–5 MB)
+async function comprimir(file: File): Promise<Blob> {
+  try {
+    const bitmap = await createImageBitmap(file)
+    const escala = Math.min(1, MAX_LADO / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * escala)
+    canvas.height = Math.round(bitmap.height * escala)
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    bitmap.close()
+    const blob = await new Promise<Blob | null>(r => canvas.toBlob(r, 'image/jpeg', 0.8))
+    return blob ?? file
+  } catch {
+    return file
+  }
+}
+
 interface FotoPendiente {
   file: File
   preview: string
@@ -66,24 +85,34 @@ export default function FotosPage({ params }: { params: { id: string } }) {
         await new Promise(r => setTimeout(r, 1000))
       } else {
         const supabase = createClient()
-        for (const foto of fotos) {
-          const ext = foto.file.name.split('.').pop() ?? 'jpg'
-          const path = `${params.id}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
-          const { error: uploadError } = await supabase.storage.from('fotos').upload(path, foto.file)
-          if (uploadError) throw uploadError
-          const { error: dbError } = await supabase.from('fotos').insert({
-            proyecto_id: params.id,
-            tipo: foto.tipo,
-            storage_path: path,
-            nota: foto.nota.trim() || null,
-          })
-          if (dbError) throw dbError
+        let subidas = 0
+        try {
+          for (const foto of fotos) {
+            const blob = await comprimir(foto.file)
+            const path = `${params.id}/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`
+            const { error: uploadError } = await supabase.storage
+              .from('fotos')
+              .upload(path, blob, { contentType: 'image/jpeg' })
+            if (uploadError) throw uploadError
+            const { error: dbError } = await supabase.from('fotos').insert({
+              proyecto_id: params.id,
+              tipo: foto.tipo,
+              storage_path: path,
+              nota: foto.nota.trim() || null,
+            })
+            if (dbError) throw dbError
+            subidas++
+          }
+        } catch (err) {
+          // Quita de la lista las que sí se guardaron, para no duplicarlas al reintentar
+          if (subidas > 0) setFotos(f => f.slice(subidas))
+          throw err
         }
       }
       router.push(`/proyectos/${params.id}`)
       router.refresh()
-    } catch {
-      setError('Error al guardar. Intenta de nuevo.')
+    } catch (err: any) {
+      setError(`No se guardaron todas las fotos. Revisa tu señal e intenta de nuevo. (${err?.message ?? 'error'})`)
       setSaving(false)
     }
   }

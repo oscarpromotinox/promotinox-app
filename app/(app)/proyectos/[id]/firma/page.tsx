@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { MOCK_MODE, mockProyectos, mockUser } from '@/lib/mock'
+import { createClient } from '@/lib/supabase/client'
 
 export default function FirmaPage({ params }: { params: { id: string } }) {
   const router = useRouter()
@@ -90,7 +91,24 @@ export default function FirmaPage({ params }: { params: { id: string } }) {
     setSaving(true)
     setError('')
     try {
-      await new Promise(r => setTimeout(r, 800))
+      if (MOCK_MODE) {
+        await new Promise(r => setTimeout(r, 800))
+      } else {
+        const canvas = canvasRef.current!
+        const blob = await new Promise<Blob>((resolve, reject) =>
+          canvas.toBlob(b => b ? resolve(b) : reject(new Error('canvas vacío')), 'image/png')
+        )
+        const path = `${params.id}/${Date.now()}.png`
+        const supabase = createClient()
+        const { error: uploadError } = await supabase.storage.from('firmas').upload(path, blob, { contentType: 'image/png' })
+        if (uploadError) throw uploadError
+        const { error: dbError } = await supabase.from('firmas').upsert({
+          proyecto_id: params.id,
+          storage_path: path,
+          firmante: nombre.trim(),
+        })
+        if (dbError) throw dbError
+      }
       router.push(`/proyectos/${params.id}`)
       router.refresh()
     } catch {

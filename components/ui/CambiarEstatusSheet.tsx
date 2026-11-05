@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { MOCK_MODE } from '@/lib/mock'
+import { createClient } from '@/lib/supabase/client'
 import type { Estatus } from '@/lib/types'
 
 const STATUSES: { value: Estatus; color: string; bg: string }[] = [
@@ -24,12 +26,14 @@ export default function CambiarEstatusSheet({ proyectoId, estatusActual }: Props
   async function handleChange(nuevoEstatus: Estatus) {
     if (nuevoEstatus === estatus) { setOpen(false); return }
     setSaving(true)
-    // Optimistic update: muestra el cambio inmediatamente
-    setEstatus(nuevoEstatus)
-    await new Promise(r => setTimeout(r, 300))
+    setEstatus(nuevoEstatus) // optimistic
+    if (!MOCK_MODE) {
+      const supabase = createClient()
+      await supabase.from('proyectos').update({ estatus: nuevoEstatus }).eq('id', proyectoId)
+      router.refresh()
+    }
     setOpen(false)
     setSaving(false)
-    // Con Supabase real: aquí iría el UPDATE a la BD
   }
 
   const current = STATUSES.find(s => s.value === estatus)!

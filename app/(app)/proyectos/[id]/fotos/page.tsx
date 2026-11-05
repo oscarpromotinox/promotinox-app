@@ -2,6 +2,8 @@
 
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { MOCK_MODE } from '@/lib/mock'
+import { createClient } from '@/lib/supabase/client'
 import type { FotoTipo } from '@/lib/types'
 
 const TIPOS: FotoTipo[] = ['Antes', 'Durante', 'Entrega']
@@ -60,8 +62,24 @@ export default function FotosPage({ params }: { params: { id: string } }) {
     if (fotos.length === 0) return setError('Agrega al menos una foto.')
     setSaving(true)
     try {
-      // MOCK: simula subida exitosa
-      await new Promise(r => setTimeout(r, 1000))
+      if (MOCK_MODE) {
+        await new Promise(r => setTimeout(r, 1000))
+      } else {
+        const supabase = createClient()
+        for (const foto of fotos) {
+          const ext = foto.file.name.split('.').pop() ?? 'jpg'
+          const path = `${params.id}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
+          const { error: uploadError } = await supabase.storage.from('fotos').upload(path, foto.file)
+          if (uploadError) throw uploadError
+          const { error: dbError } = await supabase.from('fotos').insert({
+            proyecto_id: params.id,
+            tipo: foto.tipo,
+            storage_path: path,
+            nota: foto.nota.trim() || null,
+          })
+          if (dbError) throw dbError
+        }
+      }
       router.push(`/proyectos/${params.id}`)
       router.refresh()
     } catch {

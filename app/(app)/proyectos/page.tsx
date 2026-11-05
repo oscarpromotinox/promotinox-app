@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { MOCK_MODE, mockProyectos, mockUser } from '@/lib/mock'
-import type { Proyecto } from '@/lib/types'
+import { MESES, type Proyecto } from '@/lib/types'
 import StatusBadge from '@/components/ui/StatusBadge'
-import FiltrosProyectos, { MESES } from '@/components/ui/FiltrosProyectos'
+import FiltrosProyectos from '@/components/ui/FiltrosProyectos'
 
 function formatDate(d?: string) {
   if (!d) return null

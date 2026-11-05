@@ -1,12 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { SUCURSALES } from '@/lib/types'
-
-export const MESES = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-]
+import { SUCURSALES, MESES } from '@/lib/types'
 
 interface Props {
   esAdmin: boolean

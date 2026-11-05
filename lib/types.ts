@@ -3,6 +3,10 @@ export type Estatus = 'En fabricación' | 'En instalación' | 'Entregado'
 export type FotoTipo = 'Antes' | 'Durante' | 'Entrega'
 export type Sucursal = 'Tijuana' | 'Mexicali' | 'SLRC'
 export const SUCURSALES: Sucursal[] = ['Tijuana', 'Mexicali', 'SLRC']
+export const MESES = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+]
 
 export interface UserProfile {
   id: string

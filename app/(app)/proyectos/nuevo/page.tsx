@@ -2,10 +2,16 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { MOCK_MODE } from '@/lib/mock'
 import { createClient } from '@/lib/supabase/client'
 import type { Estatus } from '@/lib/types'
 
-const STATUSES: Estatus[] = ['En fabricación', 'En instalación', 'Entregado']
+// Entregado solo se marca desde la pantalla de entrega (pide firma y datos)
+const STATUSES: Estatus[] = ['En fabricación', 'En instalación']
+
+function hoyLocal() {
+  return new Date().toLocaleDateString('en-CA')
+}
 
 function BackButton({ onBack }: { onBack: () => void }) {
   return (
@@ -20,15 +26,15 @@ function BackButton({ onBack }: { onBack: () => void }) {
 
 export default function NuevoProyectoPage() {
   const router = useRouter()
+  const hoy = hoyLocal()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
   const [form, setForm] = useState({
     numero_cotizacion: '',
     nombre_cliente: '',
-    autorizo_entrega: '',
     instaladores: '',
-    fecha_entrega: '',
+    fecha_apertura: hoy,
     observaciones: '',
     estatus: 'En fabricación' as Estatus,
   })
@@ -44,30 +50,33 @@ export default function NuevoProyectoPage() {
 
     if (!form.numero_cotizacion.trim()) return setError('El número de cotización es requerido.')
     if (!form.nombre_cliente.trim()) return setError('El nombre del cliente es requerido.')
-    if (!form.autorizo_entrega.trim()) return setError('El campo "Autorizo Entrega" es requerido.')
+    if (!form.fecha_apertura) return setError('La fecha de apertura es requerida.')
+    if (form.fecha_apertura > hoy) return setError('La fecha de apertura no puede ser futura.')
 
     setSaving(true)
     try {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { setError('No estás autenticado.'); setSaving(false); return }
+      if (MOCK_MODE) {
+        await new Promise(r => setTimeout(r, 700))
+      } else {
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) { setError('No estás autenticado.'); setSaving(false); return }
 
-      const { error: insertError } = await supabase.from('proyectos').insert({
-        numero_cotizacion: form.numero_cotizacion.trim(),
-        nombre_cliente: form.nombre_cliente.trim(),
-        autorizo_entrega: form.autorizo_entrega.trim(),
-        instaladores: form.instaladores.trim() || null,
-        fecha_entrega: form.fecha_entrega || null,
-        observaciones: form.observaciones.trim() || null,
-        estatus: form.estatus,
-        vendedor_id: user.id,
-      })
-
-      if (insertError) throw insertError
+        const { error: insertError } = await supabase.from('proyectos').insert({
+          numero_cotizacion: form.numero_cotizacion.trim(),
+          nombre_cliente: form.nombre_cliente.trim(),
+          instaladores: form.instaladores.trim() || null,
+          fecha_apertura: form.fecha_apertura,
+          observaciones: form.observaciones.trim() || null,
+          estatus: form.estatus,
+          vendedor_id: user.id,
+        })
+        if (insertError) throw insertError
+      }
       router.push('/proyectos')
       router.refresh()
     } catch (err: any) {
-      setError(err?.message ?? JSON.stringify(err) ?? 'Error desconocido')
+      setError(err?.message ?? 'Error al guardar. Intenta de nuevo.')
       setSaving(false)
     }
   }
@@ -113,21 +122,6 @@ export default function NuevoProyectoPage() {
           />
         </div>
 
-        {/* Autorizo entrega */}
-        <div className="form-group">
-          <label className="form-label">
-            Autorizo entrega <span className="text-red-400">*</span>
-          </label>
-          <input
-            type="text"
-            className="input-field"
-            placeholder="Nombre de quien firma la recepción"
-            value={form.autorizo_entrega}
-            onChange={e => set('autorizo_entrega', e.target.value)}
-            autoComplete="off"
-          />
-        </div>
-
         {/* Instaladores */}
         <div className="form-group">
           <label className="form-label">Instaladores</label>
@@ -155,14 +149,17 @@ export default function NuevoProyectoPage() {
           </select>
         </div>
 
-        {/* Fecha entrega */}
+        {/* Fecha apertura */}
         <div className="form-group">
-          <label className="form-label">Fecha de entrega</label>
+          <label className="form-label">
+            Fecha de apertura <span className="text-red-400">*</span>
+          </label>
           <input
             type="date"
             className="input-field"
-            value={form.fecha_entrega}
-            onChange={e => set('fecha_entrega', e.target.value)}
+            value={form.fecha_apertura}
+            max={hoy}
+            onChange={e => set('fecha_apertura', e.target.value)}
           />
         </div>
 

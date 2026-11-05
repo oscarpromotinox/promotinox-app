@@ -104,7 +104,7 @@ export default async function ProyectosPage() {
         estatus: p.estatus,
         created_at: p.created_at,
         fotos_count: p.fotos?.length ?? 0,
-        firma_capturada: (p.firmas?.length ?? 0) > 0,
+        firma_capturada: Array.isArray(p.firmas) ? p.firmas.length > 0 : !!p.firmas,
       }))
     }
   }

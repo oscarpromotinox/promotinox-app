@@ -13,10 +13,12 @@ export interface Proyecto {
   id: string
   numero_cotizacion: string
   nombre_cliente: string
-  autorizo_entrega: string
+  autorizo_entrega?: string
+  email_cliente?: string
   vendedor_id: string
   vendedor_nombre?: string
   instaladores?: string
+  fecha_apertura?: string
   fecha_entrega?: string
   observaciones?: string
   estatus: Estatus

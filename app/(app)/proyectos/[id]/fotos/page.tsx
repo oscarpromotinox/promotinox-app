@@ -117,7 +117,7 @@ export default function FotosPage({ params }: { params: { id: string } }) {
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16M4 12h16" />
           </svg>
           <span className="font-semibold text-[14px]">
-            {fotos.length === 0 ? 'Seleccionar fotos' : `Agregar más (${fotos.length}/10)`}
+            {fotos.length === 0 ? 'Tomar o elegir fotos' : `Agregar más (${fotos.length}/10)`}
           </span>
         </button>
 
@@ -126,7 +126,6 @@ export default function FotosPage({ params }: { params: { id: string } }) {
           type="file"
           accept="image/*"
           multiple
-          capture="environment"
           onChange={handleFileChange}
           className="hidden"
         />

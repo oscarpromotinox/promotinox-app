@@ -25,6 +25,11 @@ export default function CambiarEstatusSheet({ proyectoId, estatusActual }: Props
 
   async function handleChange(nuevoEstatus: Estatus) {
     if (nuevoEstatus === estatus) { setOpen(false); return }
+    if (nuevoEstatus === 'Entregado') {
+      setOpen(false)
+      router.push(`/proyectos/${proyectoId}/entregar`)
+      return
+    }
     setSaving(true)
     setEstatus(nuevoEstatus) // optimistic
     if (!MOCK_MODE) {

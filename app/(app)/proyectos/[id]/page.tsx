@@ -4,6 +4,7 @@ import { MOCK_MODE, mockProyectos, mockUser } from '@/lib/mock'
 import type { Proyecto, UserRole } from '@/lib/types'
 import StatusBadge from '@/components/ui/StatusBadge'
 import CambiarEstatusSheet from '@/components/ui/CambiarEstatusSheet'
+import { PREGUNTAS } from '@/lib/encuesta'
 
 function formatDate(d?: string | null) {
   if (!d) return null
@@ -29,6 +30,7 @@ export default async function ProyectoDetailPage({ params }: { params: { id: str
   let role: UserRole = mockUser.role
   let fotos: FotoVista[] = []
   let firmaUrl: string | null = null
+  let encuesta: Record<string, any> | null = null
 
   if (MOCK_MODE) {
     proyecto = mockProyectos.find(p => p.id === params.id) ?? null
@@ -56,6 +58,10 @@ export default async function ProyectoDetailPage({ params }: { params: { id: str
             .from('fotos')
             .createSignedUrls(rawFotos.map(f => f.storage_path), 3600)
           fotos = rawFotos.map((f, i) => ({ id: f.id, tipo: f.tipo, url: signed?.[i]?.signedUrl ?? null }))
+        }
+        if (role === 'administrador') {
+          const { data: e } = await supabase.from('encuestas').select('*').eq('proyecto_id', params.id).maybeSingle()
+          encuesta = e
         }
         if (firma?.storage_path) {
           const { data: s } = await supabase.storage.from('firmas').createSignedUrl(firma.storage_path, 3600)
@@ -104,6 +110,7 @@ export default async function ProyectoDetailPage({ params }: { params: { id: str
         <div className="card p-4 flex flex-col gap-3">
           <InfoRow label="Fecha de apertura" value={formatDate(p.fecha_apertura)} />
           <InfoRow label="Vendedor" value={p.vendedor_nombre} />
+          {role === 'administrador' && <InfoRow label="Sucursal" value={p.sucursal} />}
           <InfoRow label="Instaladores" value={p.instaladores} />
           <InfoRow label="Observaciones" value={p.observaciones} />
         </div>
@@ -181,10 +188,46 @@ export default async function ProyectoDetailPage({ params }: { params: { id: str
               </div>
             ) : (
               <p className="text-[12px] text-fg2">
-                Al cambiar el estatus a Entregado se piden el nombre, correo y firma de quien recibe.
+                Al cambiar el estatus a Entregado se piden el nombre y correo de quien recibe, la encuesta y su firma.
               </p>
             )}
           </div>
+
+          {/* Encuesta */}
+          {entregado && (
+            <div className="card p-4">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[13px] font-bold text-fg">Encuesta del cliente</span>
+                <span className="text-[11px] font-semibold text-st-ent">Contestada</span>
+              </div>
+              {role !== 'administrador' ? (
+                <p className="text-[12px] text-fg2">Las respuestas solo las ve la dirección.</p>
+              ) : encuesta ? (
+                <div className="flex flex-col gap-2">
+                  {PREGUNTAS.map((q, i) => (
+                    <div key={q.id} className="flex justify-between gap-3 text-[13px]">
+                      <span className="text-fg2">{i + 1}. {q.texto}</span>
+                      <strong className="text-fg flex-shrink-0">{encuesta![q.id]}</strong>
+                    </div>
+                  ))}
+                  <div className="flex justify-between gap-3 text-[13px]">
+                    <span className="text-fg2">{PREGUNTAS.length + 1}. Recomendación</span>
+                    <strong className="text-fg flex-shrink-0">{encuesta.recomendacion}/10</strong>
+                  </div>
+                  {encuesta.comentarios && (
+                    <p className="text-[13px] text-fg2">Comentarios: <span className="text-fg">{encuesta.comentarios}</span></p>
+                  )}
+                  {encuesta.inicio && (
+                    <p className="text-[11px] text-fg3 mt-1">
+                      Contestada en {Math.max(1, Math.round((new Date(encuesta.created_at).getTime() - new Date(encuesta.inicio).getTime()) / 60000))} min
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="text-[12px] text-fg3">Este proyecto se entregó antes de que existiera la encuesta.</p>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </>

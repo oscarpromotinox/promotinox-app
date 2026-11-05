@@ -1,6 +1,8 @@
 export type UserRole = 'administrador' | 'vendedor'
 export type Estatus = 'En fabricación' | 'En instalación' | 'Entregado'
 export type FotoTipo = 'Antes' | 'Durante' | 'Entrega'
+export type Sucursal = 'Tijuana' | 'Mexicali' | 'SLRC'
+export const SUCURSALES: Sucursal[] = ['Tijuana', 'Mexicali', 'SLRC']
 
 export interface UserProfile {
   id: string
@@ -20,6 +22,7 @@ export interface Proyecto {
   instaladores?: string
   fecha_apertura?: string
   fecha_entrega?: string
+  sucursal?: Sucursal | null
   observaciones?: string
   estatus: Estatus
   created_at: string

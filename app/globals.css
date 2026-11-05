@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer utilities {
+  .pb-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pt-safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+
+/* Netlify badge */
+[data-netlify-identity-menu],
+#netlify-identity-widget,
+.netlify-identity-widget,
+[data-netlify="true"] ~ div[style*="position: fixed"] {
+  display: none !important;
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;

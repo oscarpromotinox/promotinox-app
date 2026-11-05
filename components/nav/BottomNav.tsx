@@ -34,7 +34,7 @@ export default function BottomNav({ role }: { role: UserRole }) {
   const isPerfil = pathname === '/perfil'
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-c-border pb-safe-bottom z-50">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-c-border z-50 pb-safe-bottom">
       <div className="flex items-center justify-around h-16 max-w-lg mx-auto px-4">
         {/* Proyectos */}
         <Link href="/proyectos" className="flex flex-col items-center gap-0.5 min-w-[56px] py-1">

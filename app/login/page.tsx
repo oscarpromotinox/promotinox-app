@@ -3,20 +3,8 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-// SVG de la rueda/engrane — reemplazar con el logo real de Promotinox
 function LogoIcon() {
-  return (
-    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-14 h-14">
-      <circle cx="24" cy="24" r="24" fill="#00AEEF" />
-      {/* Rueda / engranaje */}
-      <path
-        d="M31.5 19.1l-1.2-.7a8 8 0 0 0-.5-1.2l.6-1.3-2.8-2.8-1.3.6a8 8 0 0 0-1.2-.5L24.4 12h-4l-.7 1.2a8 8 0 0 0-1.2.5l-1.3-.6-2.8 2.8.6 1.3a8 8 0 0 0-.5 1.2L13 19.5v4l1.2.7c.1.4.3.8.5 1.2l-.6 1.3 2.8 2.8 1.3-.6c.4.2.8.4 1.2.5l.7 1.6h4l.7-1.6c.4-.1.8-.3 1.2-.5l1.3.6 2.8-2.8-.6-1.3c.2-.4.4-.8.5-1.2l1.6-.7v-4z"
-        fill="white"
-        opacity="0.9"
-      />
-      <circle cx="24" cy="21.5" r="4" fill="#00AEEF" />
-    </svg>
-  )
+  return <img src="/icon-192.webp" alt="Promotinox" className="w-14 h-14 rounded-2xl" />
 }
 
 export default function LoginPage() {
@@ -80,7 +68,7 @@ export default function LoginPage() {
             <input
               type="email"
               className="input-field"
-              placeholder="tu@promotinox.com"
+              placeholder="tu@promotinox.com.mx"
               value={email}
               onChange={e => setEmail(e.target.value)}
               autoComplete="email"

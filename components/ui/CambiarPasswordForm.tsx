@@ -1,9 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
-export default function CambiarPasswordForm() {
+export default function CambiarPasswordForm({ redirectTo }: { redirectTo?: string }) {
+  const router = useRouter()
   const [nueva, setNueva] = useState('')
   const [confirmar, setConfirmar] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle')
@@ -23,10 +25,15 @@ export default function CambiarPasswordForm() {
     }
     setStatus('loading')
     const supabase = createClient()
-    const { error } = await supabase.auth.updateUser({ password: nueva })
+    const { error } = await supabase.auth.updateUser({ password: nueva, data: { password_cambiado: true } })
     if (error) {
       setStatus('error')
-      setMsg('Error al cambiar contraseña. Intenta de nuevo.')
+      setMsg(error.message.includes('different from the old')
+        ? 'La nueva contraseña debe ser distinta a la actual.'
+        : 'Error al cambiar contraseña. Intenta de nuevo.')
+    } else if (redirectTo) {
+      router.replace(redirectTo)
+      router.refresh()
     } else {
       setStatus('ok')
       setMsg('Contraseña actualizada.')

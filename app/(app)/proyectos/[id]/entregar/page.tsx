@@ -17,6 +17,7 @@ interface ProyectoInfo {
   nombre_cliente: string
   fecha_apertura?: string
   estatus: string
+  fotos: number
 }
 
 type Paso = 'datos' | 'encuesta' | 'firma' | 'listo'
@@ -48,15 +49,18 @@ export default function EntregarPage({ params }: { params: { id: string } }) {
     async function load() {
       if (MOCK_MODE) {
         const p = mockProyectos.find(p => p.id === params.id)
-        if (p) setProyecto({ numero_cotizacion: p.numero_cotizacion, nombre_cliente: p.nombre_cliente, estatus: p.estatus })
+        if (p) setProyecto({ numero_cotizacion: p.numero_cotizacion, nombre_cliente: p.nombre_cliente, estatus: p.estatus, fotos: p.fotos_count ?? 0 })
       } else {
         const supabase = createClient()
         const { data } = await supabase
           .from('proyectos')
-          .select('numero_cotizacion, nombre_cliente, fecha_apertura, estatus')
+          .select('numero_cotizacion, nombre_cliente, fecha_apertura, estatus, fotos(id)')
           .eq('id', params.id)
           .single()
-        if (data) setProyecto(data)
+        if (data) {
+          const { fotos, ...resto } = data as any
+          setProyecto({ ...resto, fotos: fotos?.length ?? 0 })
+        }
       }
       setLoading(false)
     }
@@ -245,6 +249,34 @@ export default function EntregarPage({ params }: { params: { id: string } }) {
     )
   }
 
+  // Candado: sin fotos no se puede entregar
+  if (proyecto.fotos === 0 && paso !== 'listo') {
+    return (
+      <>
+        {header}
+        <div className="px-4 pt-8 flex flex-col items-center text-center gap-4">
+          <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center">
+            <svg className="w-8 h-8 text-amber-600" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
+            </svg>
+          </div>
+          <div>
+            <p className="text-[17px] font-extrabold text-fg">Falta evidencia fotográfica</p>
+            <p className="text-[13px] text-fg2 mt-1">
+              Para marcar el proyecto como Entregado, primero sube al menos una foto del proyecto.
+            </p>
+          </div>
+          <button type="button" onClick={() => router.replace(`/proyectos/${params.id}/fotos`)} className="btn-primary w-full mt-2">
+            Subir fotos
+          </button>
+          <button type="button" onClick={() => router.back()} className="btn-ghost w-full justify-center">
+            Regresar
+          </button>
+        </div>
+      </>
+    )
+  }
+
   // Paso 4: listo
   if (paso === 'listo') {
     return (
@@ -278,6 +310,16 @@ export default function EntregarPage({ params }: { params: { id: string } }) {
       <>
         {header}
         <div className="px-4 pt-4 pb-6 flex flex-col gap-4">
+          <div className="flex items-center justify-between bg-white border border-c-border rounded-xl px-4 py-3">
+            <span className="text-[13px] text-fg2">Fotos del proyecto</span>
+            <span className="flex items-center gap-3">
+              <strong className="text-[13px] text-st-ent">{proyecto.fotos} {proyecto.fotos === 1 ? 'foto' : 'fotos'}</strong>
+              <button type="button" onClick={() => router.push(`/proyectos/${params.id}/fotos`)} className="text-[12px] font-semibold text-primary">
+                Agregar
+              </button>
+            </span>
+          </div>
+
           <div className="form-group">
             <label className="form-label">Nombre de quien recibe <span className="text-red-400">*</span></label>
             <input type="text" className="input-field" placeholder="Nombre completo" value={nombre}

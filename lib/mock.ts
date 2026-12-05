@@ -1,4 +1,5 @@
 import type { Proyecto, UserProfile } from './types'
+import type { InfoLista, Partida } from './precios'
 
 export const MOCK_MODE =
   !process.env.NEXT_PUBLIC_SUPABASE_URL ||
@@ -102,4 +103,25 @@ export const mockProyectos: Proyecto[] = [
     fotos_count: 0,
     firma_capturada: false,
   },
+]
+
+// ---------- Precios (solo modo demo) ----------
+
+export const mockListas: InfoLista[] = [
+  { lista: 'materia', actualizado_el: '2026-11-03T16:00:00Z', archivo: 'demo.xlsx', partidas: 6 },
+  { lista: 'equipo', actualizado_el: '2026-11-10T16:00:00Z', archivo: 'demo.xlsx', partidas: 3 },
+]
+
+const m = (i: number, p: Omit<Partida, 'id' | 'orden'>): Partida => ({ id: `mp${i}`, orden: i, ...p })
+
+export const mockPrecios: Partida[] = [
+  m(1, { lista: 'materia', categoria: 'Lámina pulida 304', descripcion: 'Lámina pulida 304 cal. 18', medida: "4' x 10'", unidad: 'hoja', precio: 187.22, moneda: 'USD' }),
+  m(2, { lista: 'materia', categoria: 'Lámina pulida 304', descripcion: 'Lámina pulida 304 cal. 18', medida: "4' x 8'", unidad: 'hoja', precio: 149.86, moneda: 'USD' }),
+  m(3, { lista: 'materia', categoria: 'Lámina pulida 304', descripcion: 'Lámina pulida 304 cal. 20', medida: "4' x 10'", unidad: 'hoja', precio: 145.8, moneda: 'USD' }),
+  m(4, { lista: 'materia', categoria: 'Tubo redondo', descripcion: 'Tubo redondo 1-1/2" cal. 16', medida: "20'", unidad: 'tramo', precio: 40, moneda: 'USD' }),
+  m(5, { lista: 'materia', categoria: 'Tubo cuadrado', descripcion: 'Tubo cuadrado 1" x 1" cal. 16', medida: "20'", unidad: 'tramo', precio: 36, moneda: 'USD' }),
+  m(6, { lista: 'materia', categoria: 'Varios', descripcion: 'Mata filo', unidad: 'pieza', precio: 850, moneda: 'MXN' }),
+  m(7, { lista: 'equipo', categoria: 'Cocción', descripcion: 'Freidora de gas 40 lb', marca: 'Marca demo', modelo: 'FR-40', unidad: 'pieza', precio: 28500, moneda: 'MXN' }),
+  m(8, { lista: 'equipo', categoria: 'Cocción', descripcion: 'Estufa 6 quemadores con horno', marca: 'Marca demo', modelo: 'E6-H', unidad: 'pieza', precio: 54900, moneda: 'MXN' }),
+  m(9, { lista: 'equipo', categoria: 'Refrigeración', descripcion: 'Refrigerador vertical 2 puertas', marca: 'Marca demo', modelo: 'RV-2', unidad: 'pieza', precio: 2450, moneda: 'USD' }),
 ]

@@ -3,13 +3,13 @@ import { MOCK_MODE } from '@/lib/mock'
 import CambiarPasswordForm from '@/components/ui/CambiarPasswordForm'
 
 export default async function BienvenidaPage() {
-  if (MOCK_MODE) redirect('/proyectos')
+  if (MOCK_MODE) redirect('/inicio')
 
   const { createClient } = await import('@/lib/supabase/server')
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
-  if (user.user_metadata?.password_cambiado === true) redirect('/proyectos')
+  if (user.user_metadata?.password_cambiado === true) redirect('/inicio')
 
   return (
     <div className="min-h-screen bg-surface">
@@ -25,7 +25,7 @@ export default async function BienvenidaPage() {
         </div>
       </div>
       <div className="max-w-lg mx-auto px-4 pt-4 pb-10">
-        <CambiarPasswordForm redirectTo="/proyectos" />
+        <CambiarPasswordForm redirectTo="/inicio" />
       </div>
     </div>
   )

@@ -25,7 +25,7 @@ export default function LoginPage() {
       process.env.NEXT_PUBLIC_SUPABASE_URL === 'https://tu-proyecto.supabase.co'
     ) {
       setTimeout(() => {
-        router.push('/proyectos')
+        router.push('/inicio')
       }, 600)
       return
     }
@@ -41,7 +41,7 @@ export default function LoginPage() {
       return
     }
 
-    router.push('/proyectos')
+    router.push('/inicio')
     router.refresh()
   }
 

@@ -2,7 +2,7 @@
   "name": "Promotinox Evidencia",
   "short_name": "Evidencia",
   "description": "Registro de evidencia fotográfica y firmas de proyectos Promotinox",
-  "start_url": "/proyectos",
+  "start_url": "/inicio",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",

@@ -9,6 +9,12 @@
   .pt-safe-top {
     padding-top: env(safe-area-inset-top, 0px);
   }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Netlify badge */
